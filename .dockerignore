@@ -1,0 +1,27 @@
+# Build context hygiene for the API and playground images.
+.git
+.gitignore
+.venv
+venv
+**/__pycache__
+**/*.pyc
+node_modules
+**/node_modules
+dist
+**/dist
+build
+.next
+coverage
+.pytest_cache
+.hypothesis
+.ruff_cache
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.env
+.data
+tests
+docs
+*.log

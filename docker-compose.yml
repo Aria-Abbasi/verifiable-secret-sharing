@@ -1,0 +1,46 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: verifiable-secret-sharing-api:0.1.0
+    environment:
+      VSS_HOST: 0.0.0.0
+      VSS_PORT: "8000"
+      VSS_DATABASE_PATH: /data/vss.db
+      VSS_LOG_LEVEL: info
+      VSS_DEFAULT_GROUP: rfc3526-2048
+      VSS_CORS_ORIGINS: http://127.0.0.1:8080
+      VSS_MAX_REQUEST_BYTES: "262144"
+    ports:
+      - "8000:8000"
+    volumes:
+      - vss-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: verifiable-secret-sharing-web:0.1.0
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  vss-data:
